@@ -62,9 +62,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.0
-          name: BiliNano 1.0.0
+          name: Bilinano 1.0.0
           body: |
-            哔哩轻 1.0.0（未签名 IPA）
+            Bilinano 1.0.0（未签名 IPA）
 
             安装方式：用 Sideloadly / AltStore / 爱思助手 自签后安装到 iPhone。
           files: BiliNano-unsigned.ipa
