@@ -124,6 +124,14 @@ def main():
         resources_entries.append("\t\t\t\t" + asset_build + " /* " + name + " in Resources */,")
         group_children["Resources"].append(asset_ref + " /* " + name + " */")
 
+    plist_path = os.path.join(RESOURCES, "Info.plist")
+    if os.path.isfile(plist_path):
+        plist_ref = uid("file:Info.plist")
+        file_refs.append(
+            "\t\t" + plist_ref + " /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = \"<group>\"; };"
+        )
+        group_children["Resources"].append(plist_ref + " /* Info.plist */")
+
     file_refs.append(
         "\t\t" + product_ref + " /* " + NAME + ".app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = " + quote(NAME + ".app") + "; sourceTree = BUILT_PRODUCTS_DIR; };"
     )
@@ -177,8 +185,8 @@ def main():
         "CODE_SIGN_STYLE = Automatic;",
         "CURRENT_PROJECT_VERSION = 1;",
         "ENABLE_PREVIEWS = NO;",
-        "GENERATE_INFOPLIST_FILE = YES;",
-        "INFOPLIST_KEY_UIBackgroundModes = audio;",
+        "GENERATE_INFOPLIST_FILE = NO;",
+        "INFOPLIST_FILE = Resources/Info.plist;",
         "INFOPLIST_KEY_CFBundleDisplayName = \"哔哩轻\";",
         "INFOPLIST_KEY_LSApplicationCategoryType = \"public.app-category.entertainment\";",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;",
