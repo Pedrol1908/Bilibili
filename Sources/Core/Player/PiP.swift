@@ -6,21 +6,18 @@ final class PiPManager: ObservableObject {
     @Published var isActive = false
 
     private var controller: AVPictureInPictureController?
-    private var observer: NSObjectProtocol?
 
     func attach(layer: AVPlayerLayer) {
         guard AVPictureInPictureController.isPictureInPictureSupported() else { return }
-        let controller = AVPictureInPictureController(playerLayer: layer)
+        guard let controller = AVPictureInPictureController(playerLayer: layer) else { return }
         controller.canStartPictureInPictureAutomaticallyFromInline = true
         self.controller = controller
         isPossible = controller.isPictureInPicturePossible
-        observer = NotificationCenter.default.addObserver(
-            forName: AVPictureInPictureController.isPictureInPicturePossibleDidChangeNotification,
-            object: controller,
-            queue: .main
-        ) { [weak self] _ in
-            self?.isPossible = controller.isPictureInPicturePossible
-        }
+    }
+
+    func refresh() {
+        isPossible = controller?.isPictureInPicturePossible ?? false
+        isActive = controller?.isPictureInPictureActive ?? false
     }
 
     func toggle() {
@@ -28,15 +25,9 @@ final class PiPManager: ObservableObject {
         if controller.isPictureInPictureActive {
             controller.stopPictureInPicture()
             isActive = false
-        } else {
+        } else if controller.isPictureInPicturePossible {
             controller.startPictureInPicture()
             isActive = true
-        }
-    }
-
-    deinit {
-        if let observer {
-            NotificationCenter.default.removeObserver(observer)
         }
     }
 }

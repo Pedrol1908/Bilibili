@@ -32,9 +32,9 @@ struct PlayerView: View {
     private var playerArea: some View {
         ZStack {
             Color.black
-            VideoSurface(player: model.player.videoPlayer) { layer in
+            VideoSurface(player: model.player.videoPlayer, onLayer: { layer in
                 model.player.attach(layer: layer)
-            }
+            })
             if danmakuOn && Settings.shared.danmakuEnabled && !model.offline {
                 DanmakuCanvas(
                     engine: model.danmaku,
