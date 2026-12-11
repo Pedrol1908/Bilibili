@@ -1,0 +1,61 @@
+name: IPA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Sources/**"
+      - "Resources/**"
+      - "BiliNano.xcodeproj/**"
+      - ".github/workflows/ipa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      - name: Build for device (unsigned)
+        run: |
+          xcodebuild -project BiliNano.xcodeproj \
+            -scheme BiliNano \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/BiliNano.app Payload/
+          zip -qry BiliNano-unsigned.ipa Payload
+          ls -lh BiliNano-unsigned.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BiliNano-unsigned-ipa
+          path: BiliNano-unsigned.ipa
+          retention-days: 30
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: BiliNano 1.0.0
+          body: |
+            哔哩轻 1.0.0（未签名 IPA）
+
+            安装方式：用 Sideloadly / AltStore / 爱思助手 自签后安装到 iPhone。
+          files: BiliNano-unsigned.ipa
+          fail_on_unmatched_files: true
