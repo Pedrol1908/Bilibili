@@ -187,7 +187,7 @@ def main():
         "ENABLE_PREVIEWS = NO;",
         "GENERATE_INFOPLIST_FILE = NO;",
         "INFOPLIST_FILE = Resources/Info.plist;",
-        "INFOPLIST_KEY_CFBundleDisplayName = \"哔哩轻\";",
+        "INFOPLIST_KEY_CFBundleDisplayName = \"Bilinano\";",
         "INFOPLIST_KEY_LSApplicationCategoryType = \"public.app-category.entertainment\";",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;",
         "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;",

@@ -63,7 +63,7 @@ struct MineView: View {
                 }
 
                 Section {
-                    Text("哔哩轻 1.0 · SwiftUI 原生实现")
+                    Text("Bilinano 1.0 · SwiftUI 原生实现")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }

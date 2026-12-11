@@ -1,98 +1,168 @@
 import SwiftUI
 
 struct HomeView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @EnvironmentObject private var session: AppSession
     @StateObject private var model = HomeModel()
     @State private var tab = 0
-    @State private var showSearch = false
+    @State private var sheet: HomeSheet?
+    private let channels = ["推荐", "热门", "排行"]
+
+    private enum HomeSheet: Int, Identifiable {
+        case search, messages
+        var id: Int { rawValue }
+    }
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                LazyVStack(spacing: 18) {
-                    GlassGroup(spacing: 10) {
-                        Picker("频道", selection: $tab) {
-                            Text("推荐").tag(0)
-                            Text("热门").tag(1)
-                            Text("排行").tag(2)
+            VStack(spacing: 0) {
+                header
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 16) {
+                        if let lead = model.items.first, tab == 0 {
+                            NavigationLink(value: lead) {
+                                FeaturedVideo(item: lead)
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .pickerStyle(.segmented)
-                        .padding(6)
-                        .glassCard(corner: 14)
-                        .padding(.horizontal)
-                    }
 
-                    ForEach(model.items) { item in
-                        NavigationLink(value: item) {
-                            VideoCard(item: item)
+                        LazyVGrid(columns: columns, alignment: .leading, spacing: 18) {
+                            ForEach(model.items.dropFirst(tab == 0 ? 1 : 0)) { item in
+                                NavigationLink(value: item) { VideoCard(item: item) }
+                                    .buttonStyle(.plain)
+                            }
                         }
-                        .buttonStyle(.plain)
+                        if model.loading {
+                            ProgressView().frame(maxWidth: .infinity)
+                        }
+                        if let message = model.message {
+                            VStack(spacing: 8) {
+                                Text(message).font(.footnote).foregroundStyle(.secondary)
+                                Button("重新加载") { Task { await model.load(tab: tab, force: true) } }
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
                     }
-
-                    if model.loading {
-                        ProgressView().padding(.vertical, 24)
-                    }
-                    if let message = model.message {
-                        Text(message)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .padding(.horizontal)
-                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 12)
                 }
-                .padding(.vertical, 8)
+                .id(tab)
+                .refreshable { await model.load(tab: tab, force: true) }
             }
-            .refreshable { await model.reload(tab: tab) }
-            .navigationTitle("哔哩轻")
+            .navigationTitle("Bilinano")
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: VideoSummary.self) { item in
                 PlayerView(bvid: item.bvid, cid: item.cid ?? 0, title: item.title)
             }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showSearch = true } label: {
-                        Image(systemName: "magnifyingglass")
-                    }
+            .sheet(item: $sheet) { sheet in
+                switch sheet {
+                case .search: SearchView()
+                case .messages: MessageView()
                 }
             }
-            .sheet(isPresented: $showSearch) {
-                SearchView()
-            }
-            .task { await model.load(tab: tab) }
-            .onChange(of: tab) { _, value in
-                Task { await model.load(tab: value) }
-            }
+            .task(id: tab) { await model.load(tab: tab) }
         }
+    }
+
+    private var columns: [GridItem] {
+        if typeSize.isAccessibilitySize { return [GridItem(.flexible())] }
+        return [GridItem(.adaptive(minimum: 138, maximum: 300), spacing: 12, alignment: .top)]
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 12) {
+                if let face = session.account?.face, session.loggedIn, !face.isEmpty {
+                    RemoteImage(url: face).frame(width: 38, height: 38).clipShape(Circle())
+                        .accessibilityLabel(session.account?.name ?? "头像")
+                } else {
+                    Image(systemName: "play.tv.fill")
+                        .foregroundStyle(.white).frame(width: 38, height: 38)
+                        .background(Theme.blue.gradient, in: RoundedRectangle(cornerRadius: 12))
+                        .accessibilityLabel("Bilinano")
+                }
+                Button { sheet = .search } label: {
+                    Label("搜索视频、UP 主", systemImage: "magnifyingglass")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .padding(.horizontal, 14)
+                        .background(Theme.card, in: Capsule())
+                }
+                Button { sheet = .messages } label: {
+                    Image(systemName: "envelope").frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("私信")
+            }
+            .buttonStyle(.plain)
+
+            HStack(spacing: 4) {
+                ForEach(channels.indices, id: \.self) { index in
+                    Button { tab = index } label: {
+                        Text(channels[index])
+                            .font(.subheadline.weight(tab == index ? .bold : .regular))
+                            .padding(.horizontal, 16).frame(minHeight: 44)
+                            .background(tab == index ? Theme.blue.opacity(0.18) : .clear, in: Capsule())
+                    }
+                    .accessibilityAddTraits(tab == index ? .isSelected : [])
+                }
+            }
+            .buttonStyle(.plain)
+            .glassCard(corner: 24)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 6)
     }
 }
 
-struct VideoCard: View {
+private struct FeaturedVideo: View {
     let item: VideoSummary
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ZStack(alignment: .bottomTrailing) {
-                RemoteImage(url: item.pic)
-                    .frame(height: 196)
-                    .clipShape(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
-                Text(item.durationText)
-                    .font(.caption2.monospacedDigit())
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(.black.opacity(0.6), in: Capsule())
-                    .padding(8)
+        Rectangle().fill(Theme.card)
+            .aspectRatio(2.25, contentMode: .fit)
+            .overlay { RemoteImage(url: item.pic) }
+            .overlay {
+                LinearGradient(colors: [.clear, .black.opacity(0.80)], startPoint: .center, endPoint: .bottom)
             }
+            .overlay(alignment: .bottomLeading) {
+                Text(item.title)
+                    .font(.headline).foregroundStyle(.white).lineLimit(2)
+                    .padding(14)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 18))
+    }
+}
+
+private struct VideoCard: View {
+    let item: VideoSummary
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Rectangle().fill(Theme.card)
+                .aspectRatio(16.0 / 9.0, contentMode: .fit)
+                .overlay { RemoteImage(url: item.pic) }
+                .overlay(alignment: .bottomTrailing) {
+                    if item.duration > 0 {
+                        Text(item.durationText)
+                            .font(.caption2.monospacedDigit()).foregroundStyle(.white)
+                            .padding(.horizontal, 6).padding(.vertical, 2)
+                            .background(.black.opacity(0.68), in: Capsule())
+                            .padding(6)
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 10))
             Text(item.title)
-                .font(.subheadline.weight(.medium))
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-            HStack(spacing: 6) {
-                Text(item.owner?.name ?? "UP主")
-                Text("·")
-                Text(item.viewText + " 播放")
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(2).multilineTextAlignment(.leading)
+            HStack(spacing: 5) {
+                Text(item.owner?.name ?? "UP 主").lineLimit(1)
+                Spacer(minLength: 2)
+                if item.stat?.view != nil {
+                    Label(item.viewText, systemImage: "play.fill").lineLimit(1)
+                }
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            .font(.caption2).foregroundStyle(.secondary)
         }
-        .padding(.horizontal)
         .contentShape(Rectangle())
     }
 }

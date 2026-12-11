@@ -244,3 +244,28 @@ final class BiliAPI {
         ])
     }
 }
+
+struct VideoComment: Decodable, Identifiable {
+    struct Member: Decodable { let uname: String }
+    struct Content: Decodable { let message: String }
+    let rpid: Int64
+    let member: Member
+    let content: Content
+    var id: Int64 { rpid }
+}
+
+extension BiliAPI {
+    func relatedVideos(bvid: String) async throws -> [VideoSummary] {
+        let rows: [VideoSummary] = try await client.get(API.web, "/x/web-interface/archive/related", ["bvid": bvid])
+        var seen: Set<String> = [bvid, ""]
+        return rows.filter { seen.insert($0.bvid).inserted }
+    }
+
+    func hotComments(aid: Int64) async throws -> [VideoComment] {
+        struct Page: Decodable { let replies: [VideoComment]? }
+        let page: Page = try await client.get(API.web, "/x/v2/reply", [
+            "type": "1", "oid": String(aid), "sort": "2", "pn": "1", "ps": "20"
+        ])
+        return page.replies ?? []
+    }
+}

@@ -1,47 +1,40 @@
 import Foundation
 import Combine
 
+@MainActor
 final class HomeModel: ObservableObject {
-    @Published var items: [VideoSummary] = []
-    @Published var loading = false
-    @Published var message: String?
+    @Published private(set) var items: [VideoSummary] = []
+    @Published private(set) var loading = false
+    @Published private(set) var message: String?
 
     private var cache: [Int: [VideoSummary]] = [:]
+    private var currentRequest = UUID()
 
     func load(tab: Int, force: Bool = false) async {
-        if !force, let hit = cache[tab], !hit.isEmpty {
-            await MainActor.run { self.items = hit; self.message = nil }
-            return
-        }
-        await MainActor.run {
-            self.loading = true
-            self.message = nil
-        }
+        guard !Task.isCancelled else { return }
+        let request = UUID()
+        currentRequest = request
+        items = cache[tab] ?? []
+        message = nil
+        loading = false
+        if !force, !items.isEmpty { return }
+
+        loading = true
+        defer { if currentRequest == request { loading = false } }
         do {
             let list: [VideoSummary]
             switch tab {
-            case 1:
-                list = try await BiliAPI.shared.popular(page: 1)
-            case 2:
-                list = try await BiliAPI.shared.ranking()
-            default:
-                list = try await BiliAPI.shared.recommend()
+            case 1: list = try await BiliAPI.shared.popular(page: 1)
+            case 2: list = try await BiliAPI.shared.ranking()
+            default: list = try await BiliAPI.shared.recommend()
             }
+            guard currentRequest == request, !Task.isCancelled else { return }
             cache[tab] = list
-            await MainActor.run {
-                self.items = list
-                self.loading = false
-                if list.isEmpty { self.message = "暂无内容" }
-            }
+            items = list
+            if list.isEmpty { message = "暂无内容" }
         } catch {
-            await MainActor.run {
-                self.loading = false
-                self.message = error.localizedDescription
-            }
+            guard currentRequest == request, !Task.isCancelled else { return }
+            message = error.localizedDescription
         }
-    }
-
-    func reload(tab: Int) async {
-        await load(tab: tab, force: true)
     }
 }
