@@ -77,6 +77,13 @@ brew install xcodegen && xcodegen generate
 - 接口为公开 web/app 接口，字段随服务端变化；异常会在界面上直接显示错误码
 
 
+## 液态玻璃（Liquid Glass）
+
+- 播放控制条、频道切换、直播间信息卡使用系统 Liquid Glass：`glassEffect(_:in:)`、`GlassEffectContainer`、`.buttonStyle(.glass)`
+- 双重门控：`#if compiler(>=6.2)`（对应 Xcode 26+）+ `@available(iOS 26.0, *)`；低版本 SDK 或低版本系统自动退回 `ultraThinMaterial`
+- 部署目标仍是 iOS 17.0，只有在 iOS 26 设备上才显示真玻璃
+- CI 固定 `macos-26` 镜像并显式 `xcode-select` 到最新 Xcode（当前 26.6 / iOS 26.5 SDK）；IPA 的 `DTSDKName` 可验证
+
 ## 云端编译
 
 `.github/workflows/build.yml` 会在 GitHub 的 macOS runner 上跑 xcodebuild（模拟器、免签名），push 即触发。仓库根目录就是工程根目录。
