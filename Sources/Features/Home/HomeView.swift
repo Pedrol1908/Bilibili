@@ -9,13 +9,17 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(spacing: 18) {
-                    Picker("频道", selection: $tab) {
-                        Text("推荐").tag(0)
-                        Text("热门").tag(1)
-                        Text("排行").tag(2)
+                    GlassGroup(spacing: 10) {
+                        Picker("频道", selection: $tab) {
+                            Text("推荐").tag(0)
+                            Text("热门").tag(1)
+                            Text("排行").tag(2)
+                        }
+                        .pickerStyle(.segmented)
+                        .padding(6)
+                        .glassCard(corner: 14)
+                        .padding(.horizontal)
                     }
-                    .pickerStyle(.segmented)
-                    .padding(.horizontal)
 
                     ForEach(model.items) { item in
                         NavigationLink(value: item) {

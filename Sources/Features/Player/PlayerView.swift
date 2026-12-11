@@ -110,11 +110,10 @@ struct PlayerView: View {
             }
             .font(.footnote)
         }
-        .padding(.horizontal, 12)
+        .padding(10)
+        .glassCard(corner: 18)
+        .padding(.horizontal, 8)
         .padding(.bottom, 8)
-        .background(
-            LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .top, endPoint: .bottom)
-        )
     }
 
     private var isCaching: Bool {

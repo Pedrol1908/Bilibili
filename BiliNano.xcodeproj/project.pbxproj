@@ -23,6 +23,7 @@
 		B706A276D56F85DEF510BCE5 /* CookieStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 750324D937119FA6092E15F9 /* CookieStore.swift */; };
 		99FD4482AC88D376DDF0D1D2 /* Signer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D45D29A383678D4DF12A0213 /* Signer.swift */; };
 		EB377344DBA401D824D276FA /* PiP.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6C5ACA33855D3F9F02BE202 /* PiP.swift */; };
+		09F8C15A5A4CAE8618DD1CD4 /* Glass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BDAD5691607D2C247A12EB0 /* Glass.swift */; };
 		CAD71DE6F97757CCF0C4C94C /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8577B07EC43B0F80045D263A /* Settings.swift */; };
 		A121542072F46BDC59990239 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B15FEAC00ED20E5BB71E9147 /* Theme.swift */; };
 		10BA95DE47F8C73437C72973 /* BangumiView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2204127267E72F1941F850B /* BangumiView.swift */; };
@@ -61,6 +62,7 @@
 		750324D937119FA6092E15F9 /* CookieStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CookieStore.swift"; sourceTree = "<group>"; };
 		D45D29A383678D4DF12A0213 /* Signer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Signer.swift"; sourceTree = "<group>"; };
 		C6C5ACA33855D3F9F02BE202 /* PiP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PiP.swift"; sourceTree = "<group>"; };
+		9BDAD5691607D2C247A12EB0 /* Glass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Glass.swift"; sourceTree = "<group>"; };
 		8577B07EC43B0F80045D263A /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Settings.swift"; sourceTree = "<group>"; };
 		B15FEAC00ED20E5BB71E9147 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Theme.swift"; sourceTree = "<group>"; };
 		C2204127267E72F1941F850B /* BangumiView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BangumiView.swift"; sourceTree = "<group>"; };
@@ -195,6 +197,7 @@
 		A0BB3A812AFA6B1787D75B18 /* Support */ = {
 			isa = PBXGroup;
 			children = (
+				9BDAD5691607D2C247A12EB0 /* Glass.swift */,
 				8577B07EC43B0F80045D263A /* Settings.swift */,
 				B15FEAC00ED20E5BB71E9147 /* Theme.swift */,
 			);
@@ -431,6 +434,7 @@
 				B706A276D56F85DEF510BCE5 /* CookieStore.swift in Sources */,
 				99FD4482AC88D376DDF0D1D2 /* Signer.swift in Sources */,
 				EB377344DBA401D824D276FA /* PiP.swift in Sources */,
+				09F8C15A5A4CAE8618DD1CD4 /* Glass.swift in Sources */,
 				CAD71DE6F97757CCF0C4C94C /* Settings.swift in Sources */,
 				A121542072F46BDC59990239 /* Theme.swift in Sources */,
 				10BA95DE47F8C73437C72973 /* BangumiView.swift in Sources */,

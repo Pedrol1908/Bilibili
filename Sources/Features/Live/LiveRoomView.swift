@@ -62,7 +62,8 @@ struct LiveRoomView: View {
                 }
                 .padding(10)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .top, endPoint: .bottom))
+                .glassCard(corner: 12)
+                .padding(8)
             }
             .frame(height: 240)
 
