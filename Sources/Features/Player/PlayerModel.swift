@@ -1,5 +1,6 @@
 import AVFoundation
 import Combine
+import SwiftUI
 
 final class PlayerModel: ObservableObject {
     @Published var isPlaying = false
