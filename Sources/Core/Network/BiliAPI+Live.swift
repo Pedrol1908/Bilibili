@@ -41,12 +41,12 @@ struct LivePlayInfo: Decodable {
     struct Codec: Decodable {
         let codec_name: String?
         let current_qn: Int?
+        let base_url: String?
         let url_info: [URLInfo]?
     }
 
     struct URLInfo: Decodable {
         let host: String?
-        let base_url: String?
         let extra: String?
     }
 }
@@ -103,25 +103,20 @@ extension BiliAPI {
             "panorama": "1"
         ])
         guard let streams = info.playurl_info?.playurl?.stream else { return nil }
-        var hls: URL?
-        var fallback: URL?
-        for stream in streams {
+        for stream in streams where stream.protocol_name == "http_hls" {
             for format in stream.format ?? [] {
                 for codec in format.codec ?? [] {
-                    guard let info = codec.url_info?.first,
-                          let host = info.host,
-                          let base = info.base_url else { continue }
-                    let full = host + base + (info.extra ?? "")
-                    guard let url = URL(string: full) else { continue }
-                    if full.contains(".m3u8") {
-                        hls = url
-                    } else if fallback == nil {
-                        fallback = url
+                    guard let path = codec.base_url, !path.isEmpty else { continue }
+                    for server in codec.url_info ?? [] {
+                        guard let host = server.host,
+                              let url = URL(string: host + path + (server.extra ?? "")),
+                              url.scheme == "https" || url.scheme == "http" else { continue }
+                        return url
                     }
                 }
             }
         }
-        return hls ?? fallback
+        return nil
     }
 
     func liveDanmuInfo(roomId: Int64) async throws -> LiveDanmuInfo {

@@ -239,9 +239,7 @@ final class BiliAPI {
     }
 
     func qrPoll(key: String) async throws -> QRState {
-        try await client.get(API.passport, "/x/passport-login/web/qrcode/poll", [
-            "qrcode_key": key
-        ])
+        try await client.pollLogin(key: key)
     }
 }
 

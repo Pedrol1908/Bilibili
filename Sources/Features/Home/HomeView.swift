@@ -9,7 +9,7 @@ struct HomeView: View {
     private let channels = ["推荐", "热门", "排行"]
 
     private enum HomeSheet: Int, Identifiable {
-        case search, messages
+        case search, messages, login
         var id: Int { rawValue }
     }
 
@@ -58,6 +58,7 @@ struct HomeView: View {
                 switch sheet {
                 case .search: SearchView()
                 case .messages: MessageView()
+                case .login: LoginView()
                 }
             }
             .task(id: tab) { await model.load(tab: tab) }
@@ -72,14 +73,23 @@ struct HomeView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
-                if let face = session.account?.face, session.loggedIn, !face.isEmpty {
-                    RemoteImage(url: face).frame(width: 38, height: 38).clipShape(Circle())
-                        .accessibilityLabel(session.account?.name ?? "头像")
+                if session.loggedIn {
+                    if let face = session.account?.face, !face.isEmpty {
+                        RemoteImage(url: face.hasPrefix("//") ? "https:" + face : face)
+                            .frame(width: 38, height: 38).clipShape(Circle())
+                            .accessibilityLabel(session.account?.name ?? "头像")
+                    } else {
+                        Image(systemName: "person.crop.circle.fill")
+                            .font(.title).foregroundStyle(.secondary)
+                            .accessibilityLabel(session.account?.name ?? "头像")
+                    }
                 } else {
-                    Image(systemName: "play.tv.fill")
-                        .foregroundStyle(.white).frame(width: 38, height: 38)
-                        .background(Theme.blue.gradient, in: RoundedRectangle(cornerRadius: 12))
-                        .accessibilityLabel("Bilinano")
+                    Button { sheet = .login } label: {
+                        Text("登录").font(.caption.weight(.medium))
+                            .frame(width: 40, height: 40)
+                            .background(Theme.card, in: Circle())
+                            .frame(width: 44, height: 44)
+                    }
                 }
                 Button { sheet = .search } label: {
                     Label("搜索视频、UP 主", systemImage: "magnifyingglass")

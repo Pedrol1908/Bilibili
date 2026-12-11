@@ -234,6 +234,8 @@ struct QRLogin: Decodable {
 }
 
 struct QRState: Decodable {
+    var loginCookies: [String: String] = [:]
+    enum CodingKeys: String, CodingKey { case url, code, message }
     let url: String?
     let code: Int?
     let message: String?

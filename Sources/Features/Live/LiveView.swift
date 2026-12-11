@@ -1,9 +1,12 @@
 import SwiftUI
+import SafariServices
 
 final class LiveModel: ObservableObject {
     @Published var rooms: [LiveRoom] = []
     @Published var loading = false
     @Published var message: String?
+
+    @Published var needsOfficialPage = false
 
     func load() async {
         await MainActor.run {
@@ -20,7 +23,12 @@ final class LiveModel: ObservableObject {
         } catch {
             await MainActor.run {
                 self.loading = false
-                self.message = error.localizedDescription
+                if let api = error as? APIError, [-352, 412].contains(api.code) {
+                    self.message = "直播列表需要在哔哩哔哩官方页面完成验证"
+                    self.needsOfficialPage = true
+                } else {
+                    self.message = error.localizedDescription
+                }
             }
         }
     }
@@ -47,9 +55,14 @@ struct LiveView: View {
                 if model.loading { ProgressView().padding() }
                 if let message = model.message {
                     Text(message).font(.footnote).foregroundStyle(.secondary)
+                    Button("打开官方直播") { model.needsOfficialPage = true }
+                        .buttonStyle(.bordered)
                 }
             }
             .navigationTitle("直播")
+            .sheet(isPresented: $model.needsOfficialPage) {
+                OfficialLivePage(roomID: nil)
+            }
             .task { if model.rooms.isEmpty { await model.load() } }
             .refreshable { await model.load() }
         }
@@ -84,4 +97,16 @@ struct LiveCard: View {
                 .foregroundStyle(.secondary)
         }
     }
+}
+
+struct OfficialLivePage: UIViewControllerRepresentable {
+    let roomID: Int64?
+
+    func makeUIViewController(context: Context) -> SFSafariViewController {
+        let base = URL(string: "https://live.bilibili.com/")!
+        let url = roomID.map { base.appendingPathComponent("h5").appendingPathComponent(String($0)) } ?? base
+        return SFSafariViewController(url: url)
+    }
+
+    func updateUIViewController(_ controller: SFSafariViewController, context: Context) {}
 }
