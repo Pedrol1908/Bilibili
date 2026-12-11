@@ -1,5 +1,7 @@
 # 哔哩轻 · BiliNano
 
+[![Build](https://github.com/Pedrol1908/Bilibili/actions/workflows/build.yml/badge.svg)](https://github.com/Pedrol1908/Bilibili/actions/workflows/build.yml)
+
 用 SwiftUI 重写哔哩哔哩的「看视频」主链路：**首页信息流 → 视频详情 → DASH 播放 → 弹幕 → 搜索 / 番剧 / 动态 / 我的**。
 
 - 纯原生：SwiftUI + AVFoundation + CryptoKit，**零第三方依赖**
