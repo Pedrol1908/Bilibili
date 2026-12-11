@@ -32,6 +32,10 @@ def collect(root_dir, suffix):
     return found
 
 
+def quote(value):
+    return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
 def collect_bundles(root_dir, suffix):
     if not os.path.isdir(root_dir):
         return []
@@ -88,7 +92,7 @@ def main():
         build = uid("build:" + rel)
         name = rel.split("/")[-1]
         file_refs.append(
-            "\t\t" + ref + " /* " + name + " */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = " + name + "; sourceTree = \"<group>\"; };"
+            "\t\t" + ref + " /* " + name + " */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = " + quote(name) + "; sourceTree = \"<group>\"; };"
         )
         build_files.append(
             "\t\t" + build + " /* " + name + " in Sources */ = {isa = PBXBuildFile; fileRef = " + ref + " /* " + name + " */; };"
@@ -111,7 +115,7 @@ def main():
     for name in asset_files:
         asset_ref = uid("file:asset:" + name)
         file_refs.append(
-            "\t\t" + asset_ref + " /* " + name + " */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = " + name + "; sourceTree = \"<group>\"; };"
+            "\t\t" + asset_ref + " /* " + name + " */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = " + quote(name) + "; sourceTree = \"<group>\"; };"
         )
         asset_build = uid("build:asset:" + name)
         build_files.append(
@@ -121,7 +125,7 @@ def main():
         group_children["Resources"].append(asset_ref + " /* " + name + " */")
 
     file_refs.append(
-        "\t\t" + product_ref + " /* " + NAME + ".app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = " + NAME + ".app; sourceTree = BUILT_PRODUCTS_DIR; };"
+        "\t\t" + product_ref + " /* " + NAME + ".app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = " + quote(NAME + ".app") + "; sourceTree = BUILT_PRODUCTS_DIR; };"
     )
 
     groups = []
@@ -133,7 +137,7 @@ def main():
             "\t\t" + group_uid + " /* " + path + " */ = {\n"
             "\t\t\tisa = PBXGroup;\n"
             "\t\t\tchildren = (\n" + children + "\n\t\t\t);\n"
-            "\t\t\tpath = " + path + ";\n"
+            "\t\t\tpath = " + quote(path) + ";\n"
             "\t\t\tsourceTree = \"<group>\";\n"
             "\t\t};"
         )
